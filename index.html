@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SportAI — Objectieve Beoordeling LO</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161920;
+  --surface2: #1e2230;
+  --surface3: #252a3a;
+  --accent: #00e5a0;
+  --accent2: #0099ff;
+  --warn: #ff6b35;
+  --text: #f0f2f8;
+  --text2: #8892aa;
+  --text3: #4a5268;
+  --border: rgba(255,255,255,0.07);
+  --radius: 12px;
+  --radius-lg: 18px;
+  --good: #00e5a0;
+  --ok: #ffc947;
+  --bad: #ff4d6d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 3rem;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.topbar-logo span { color: var(--accent); }
+.topbar-sub {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* SCREENS */
+.screen { display: none; padding: 20px; }
+.screen.active { display: block; }
+
+/* PROEF SELECTOR */
+.section-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+  margin-top: 24px;
+}
+.proef-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.proef-card {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.proef-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+.proef-card:hover, .proef-card.selected {
+  border-color: var(--accent);
+  background: var(--surface3);
+}
+.proef-card.selected::before { transform: scaleX(1); }
+.proef-icon { font-size: 26px; margin-bottom: 6px; }
+.proef-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+.proef-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+/* STUDENT INFO */
+.input-group { margin-bottom: 14px; }
+.input-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 6px;
+  display: block;
+}
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 15px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+select option { background: var(--surface2); }
+textarea { resize: none; line-height: 1.5; }
+
+/* CAMERA SECTION */
+.camera-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 16px;
+  position: relative;
+}
+video, canvas {
+  width: 100%;
+  display: block;
+  border-radius: var(--radius-lg);
+}
+.camera-overlay {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface2);
+  border-radius: var(--radius-lg);
+}
+.camera-overlay-icon { font-size: 40px; opacity: 0.4; }
+.camera-overlay-text { font-size: 13px; color: var(--text3); }
+
+.capture-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.btn {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 13px 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent);
+  color: #0d0f14;
+  flex: 1;
+}
+.btn-primary:hover { background: #00ffb3; }
+.btn-secondary {
+  background: var(--surface3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  flex: 1;
+}
+.btn-danger {
+  background: var(--bad);
+  color: white;
+  flex: 1;
+}
+.btn-full { width: 100%; }
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* OBSERVATIE CHECKLIST */
+.checklist {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.check-item:last-child { border-bottom: none; }
+.check-item:hover { background: var(--surface3); }
+.check-box {
+  width: 22px; height: 22px;
+  border: 1.5px solid var(--text3);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.check-item.checked .check-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0d0f14;
+}
+.check-text { font-size: 14px; color: var(--text); }
+.check-sub { font-size: 11px; color: var(--text2); }
+
+/* LOADING */
+.loading-screen {
+  text-align: center;
+  padding: 3rem 20px;
+}
+.spinner {
+  width: 48px; height: 48px;
+  border: 3px solid var(--surface3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 1.5rem;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+.loading-sub { font-size: 14px; color: var(--text2); }
+
+/* RESULTAAT */
+.result-header {
+  background: var(--surface2);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 16px;
+  text-align: center;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.result-header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.result-header.goed::before { background: var(--good); }
+.result-header.voldoende::before { background: var(--ok); }
+.result-header.onvoldoende::before { background: var(--bad); }
+
+.result-naam {
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+.result-proef {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 16px;
+  letter-spacing: 0.04em;
+}
+.score-circle {
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  border: 3px solid var(--surface3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  position: relative;
+}
+.score-circle.goed { border-color: var(--good); }
+.score-circle.voldoende { border-color: var(--ok); }
+.score-circle.onvoldoende { border-color: var(--bad); }
+.score-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.score-circle.goed .score-num { color: var(--good); }
+.score-circle.voldoende .score-num { color: var(--ok); }
+.score-circle.onvoldoende .score-num { color: var(--bad); }
+.score-max { font-size: 12px; color: var(--text3); }
+.result-verdict {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.result-verdict.goed { color: var(--good); }
+.result-verdict.voldoende { color: var(--ok); }
+.result-verdict.onvoldoende { color: var(--bad); }
+
+.result-block {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.result-block-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.result-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.result-item:last-child { border-bottom: none; }
+.result-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+.dot-goed { background: var(--good); }
+.dot-ok { background: var(--ok); }
+.dot-bad { background: var(--bad); }
+
+.result-full-text {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text2);
+  white-space: pre-wrap;
+}
+
+.criteria-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.criteria-row:last-child { border-bottom: none; }
+.criteria-name { color: var(--text2); flex: 1; }
+.criteria-score {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 40px;
+  text-align: right;
+}
+.criteria-bar-wrap { width: 80px; height: 4px; background: var(--surface3); border-radius: 2px; margin: 0 12px; }
+.criteria-bar { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+
+/* NAV BOTTOM */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 10px 20px 16px;
+  gap: 10px;
+  z-index: 100;
+}
+
+/* HISTORY */
+.history-item {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.history-item:hover { background: var(--surface3); }
+.history-score {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  min-width: 42px;
+  text-align: center;
+}
+.history-info { flex: 1; }
+.history-name { font-size: 15px; font-weight: 500; }
+.history-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.history-date { font-size: 11px; color: var(--text3); }
+
+/* STEP INDICATOR */
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.step {
+  height: 3px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--surface3);
+  transition: background 0.3s;
+}
+.step.done { background: var(--accent); }
+.step.active { background: var(--accent2); }
+
+.tag {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tag-goed { background: rgba(0,229,160,0.12); color: var(--good); }
+.tag-voldoende { background: rgba(255,201,71,0.12); color: var(--ok); }
+.tag-onvoldoende { background: rgba(255,77,109,0.12); color: var(--bad); }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text3);
+}
+.empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+.empty-text { font-size: 14px; }
+
+.photo-preview {
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  display: none;
+}
+
+.alert {
+  background: rgba(255,107,53,0.12);
+  border: 1px solid rgba(255,107,53,0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--warn);
+  margin-bottom: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-logo">Sport<span>AI</span></div>
+    <div class="topbar-sub">Objectieve LO-beoordeling</div>
+  </div>
+</div>
+
+<!-- SCREEN 1: PROEF KIEZEN -->
+<div class="screen active" id="screen-proef">
+  <div class="steps">
+    <div class="step active"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+  </div>
+
+  <div class="section-label">Stap 1 — Kies de sportproef</div>
+
+  <div class="proef-grid" id="proef-grid">
+    <div class="proef-card" data-proef="squat" onclick="selectProef(this)">
+      <div class="proef-icon">🏋️</div>
+      <div class="proef-name">Squat</div>
+      <div class="proef-desc">Techniek & diepte</div>
+    </div>
+    <div class="proef-card" data-proef="sprint" onclick="selectProef(this)">
+      <div class="proef-icon">⚡</div>
+      <div class="proef-name">Sprint</div>
+      <div class="proef-desc">Looptechniek & snelheid</div>
+    </div>
+    <div class="proef-card" data-proef="sprong" onclick="selectProef(this)">
+      <div class="proef-icon">🦘</div>
+      <div class="proef-name">Verspringen</div>
+      <div class="proef-desc">Aanloop & landing</div>
+    </div>
+    <div class="proef-card" data-proef="shuttle" onclick="selectProef(this)">
+      <div class="proef-icon">🔄</div>
+      <div class="proef-name">Shuttle Run</div>
+      <div class="proef-desc">Uithoudingsvermogen</div>
+    </div>
+    <div class="proef-card" data-proef="opslag" onclick="selectProef(this)">
+      <div class="proef-icon">🏐</div>
+      <div class="proef-name">Volleybalopslag</div>
+      <div class="proef-desc">Techniek & controle</div>
+    </div>
+    <div class="proef-card" data-proef="vrij" onclick="selectProef(this)">
+      <div class="proef-icon">✏️</div>
+      <div class="proef-name">Vrij omschrijven</div>
+      <div class="proef-desc">Eigen proef invoeren</div>
+    </div>
+  </div>
+
+  <div id="vrij-input" style="display:none;">
+    <div class="input-group">
+      <label class="input-label">Beschrijf de proef</label>
+      <textarea id="vrij-tekst" rows="3" placeholder="Beschrijf welke beweging of prestatie beoordeeld moet worden..."></textarea>
+    </div>
+  </div>
+
+  <div style="padding-bottom: 80px;">
+    <div class="section-label">Leerling</div>
+    <div class="input-group">
+      <label class="input-label">Naam leerling</label>
+      <input type="text" id="leerling-naam" placeholder="Voornaam Naam">
+    </div>
+    <div class="input-group">
+      <label class="input-label">Klas</label>
+      <input type="text" id="leerling-klas" placeholder="bv. 4A">
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-primary btn-full" onclick="goToObservatie()">Volgende →</button>
+  </div>
+</div>
+
+<!-- SCREEN 2: OBSERVATIE -->
+<div class="screen" id="screen-observatie">
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step active"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+  </div>
+
+  <div class="section-label" id="obs-label">Stap 2 — Observaties</div>
+
+  <div class="alert" id="foto-tip">
+    📸 Maak een foto van de uitvoering voor betere AI-analyse
+  </div>
+
+  <div id="camera-area">
+    <div class="camera-box" id="camera-box">
+      <div class="camera-overlay" id="camera-overlay">
+        <div class="camera-overlay-icon">📷</div>
+        <div class="camera-overlay-text">Tap om camera te starten</div>
+      </div>
+      <video id="video-el" autoplay playsinline style="display:none;"></video>
+    </div>
+
+    <div class="capture-controls" id="capture-controls" style="display:none;">
+      <button class="btn btn-primary" onclick="takePhoto()">📸 Foto nemen</button>
+      <button class="btn btn-secondary" onclick="stopCamera()">Stoppen</button>
+    </div>
+
+    <button class="btn btn-secondary btn-full" id="start-camera-btn" onclick="startCamera()" style="margin-bottom: 16px;">
+      📷 Camera openen
+    </button>
+
+    <img id="photo-preview" class="photo-preview" alt="Foto van uitvoering">
+  </div>
+
+  <canvas id="canvas-el" style="display:none;"></canvas>
+
+  <div class="section-label">Observeer en vink aan wat je ziet</div>
+  <div class="checklist" id="checklist-items"></div>
+
+  <div class="input-group" style="margin-top: 16px;">
+    <label class="input-label">Extra opmerkingen (optioneel)</label>
+    <textarea id="extra-obs" rows="3" placeholder="Bijzonderheden, context, omstandigheden..."></textarea>
+  </div>
+
+  <div style="padding-bottom: 80px;"></div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-secondary" onclick="goToScreen('screen-proef')">← Terug</button>
+    <button class="btn btn-primary" onclick="startAnalyse()">Analyseer →</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: LADEN -->
+<div class="screen" id="screen-laden">
+  <div class="loading-screen">
+    <div class="spinner"></div>
+    <div class="loading-title">Analyse bezig...</div>
+    <div class="loading-sub" id="loading-msg">Claude analyseert de uitvoering</div>
+    <div style="margin-top: 2rem; font-size: 12px; color: var(--text3); line-height: 1.8;" id="loading-steps">
+      Biomechanica evalueren...<br>
+      Technische criteria controleren...<br>
+      Werkpunten formuleren...<br>
+      Score berekenen...
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 4: RESULTAAT -->
+<div class="screen" id="screen-resultaat">
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step done"></div>
+  </div>
+
+  <div id="result-content"></div>
+
+  <div style="padding-bottom: 80px;"></div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-secondary" onclick="goToScreen('screen-proef'); resetForm()">Nieuwe proef</button>
+    <button class="btn btn-primary" onclick="saveResult()">Opslaan ✓</button>
+  </div>
+</div>
+
+<!-- SCREEN: HISTORIEK -->
+<div class="screen" id="screen-history">
+  <div class="section-label" style="margin-top: 8px;">Beoordelingen</div>
+  <div id="history-list"></div>
+  <div style="padding-bottom: 80px;"></div>
+</div>
+
+<!-- HISTORY DETAIL -->
+<div class="screen" id="screen-detail">
+  <button onclick="goToScreen('screen-history')" style="background:none;border:none;color:var(--text2);font-size:14px;cursor:pointer;margin-bottom:16px;font-family:'Barlow',sans-serif;">← Terug</button>
+  <div id="detail-content"></div>
+  <div style="padding-bottom: 40px;"></div>
+</div>
+
+<script>
+const PROEF_DATA = {
+  squat: {
+    naam: "Squat",
+    criteria: [
+      { key: "voeten", label: "Voetplaatsing", desc: "Voeten op schouderbreedte, licht naar buiten" },
+      { key: "knie", label: "Kniepositie", desc: "Knieën volgen de richting van de voeten" },
+      { key: "diepte", label: "Diepte", desc: "Dijbenen parallel of onder parallel aan de grond" },
+      { key: "rug", label: "Rugpositie", desc: "Rechte rug, geen overmatige vooroverbuiging" },
+      { key: "hoofd", label: "Hoofdpositie", desc: "Neutrale nekpositie, blik vooruit" },
+      { key: "heupen", label: "Heupscharnier", desc: "Correct gebruik van het heupscharnier" }
+    ]
+  },
+  sprint: {
+    naam: "Sprint",
+    criteria: [
+      { key: "starthouding", label: "Starthouding", desc: "Explosieve startpositie, laag zwaartepunt" },
+      { key: "armen", label: "Armbeweging", desc: "Armen 90°, alternerende pendelbeweging" },
+      { key: "romp", label: "Romphouding", desc: "Voorwaartse helling bij acceleratie" },
+      { key: "knieheffing", label: "Knieheffing", desc: "Hoge knieheffing tijdens topsnelheid" },
+      { key: "voetlanding", label: "Voetlanding", desc: "Voorvoetlanding onder het lichaamszwaartepunt" },
+      { key: "ontspanning", label: "Ontspanning", desc: "Gezicht en schouders ontspannen" }
+    ]
+  },
+  sprong: {
+    naam: "Verspringen",
+    criteria: [
+      { key: "aanloop", label: "Aanloopritme", desc: "Constant en ritmisch aanlooppatroon" },
+      { key: "afzet", label: "Afzet", desc: "Krachtige en explosieve afzet op één been" },
+      { key: "vluchtfase", label: "Vluchtfase", desc: "Evenwichtige lichaamshouding in de lucht" },
+      { key: "armen", label: "Armgebruik", desc: "Armen ondersteunen de sprong actief" },
+      { key: "landing", label: "Landing", desc: "Beide voeten gelijktijdig, geknield, evenwichtig" },
+      { key: "afstand", label: "Afstand", desc: "Maximale horizontale afstand bereikt" }
+    ]
+  },
+  shuttle: {
+    naam: "20m Shuttle Run",
+    criteria: [
+      { key: "tempo", label: "Tempo bijhouden", desc: "Bereikt de lijn voor het signaal" },
+      { key: "draaien", label: "Draaitechniek", desc: "Efficiënte richtingswisseling" },
+      { key: "looptechniek", label: "Looptechniek", desc: "Economische loopbeweging" },
+      { key: "uithoudingsvermogen", label: "Volharding", desc: "Blijft het tempo volhouden" },
+      { key: "lijn", label: "Lijn aanraken", desc: "Raakt de lijn telkens aan" }
+    ]
+  },
+  opslag: {
+    naam: "Volleybalopslag",
+    criteria: [
+      { key: "aanloop", label: "Aanloopstap", desc: "Correcte aanloopvolgorde" },
+      { key: "armzwaai", label: "Armzwaai", desc: "Krachtige, vloeiende armzwaai" },
+      { key: "contactpunt", label: "Contactpunt", desc: "Contact op het juiste moment en hoogte" },
+      { key: "follow", label: "Doorzwaai", desc: "Volledige doorzwaai na contact" },
+      { key: "richting", label: "Richting & controle", desc: "Bal gaat in de gewenste richting" },
+      { key: "balans", label: "Evenwicht", desc: "Evenwichtige landing na opslag" }
+    ]
+  },
+  vrij: {
+    naam: "Vrije proef",
+    criteria: [
+      { key: "techniek", label: "Uitvoeringstechniek", desc: "Correcte technische uitvoering" },
+      { key: "kwaliteit", label: "Bewegingskwaliteit", desc: "Vloeiende en gecontroleerde beweging" },
+      { key: "houding", label: "Lichaamshouding", desc: "Correcte algemene lichaamshouding" },
+      { key: "resultaat", label: "Resultaat", desc: "Bereikte het gewenste resultaat" }
+    ]
+  }
+};
+
+let selectedProef = null;
+let checkedItems = {};
+let photoDataUrl = null;
+let stream = null;
+let history = JSON.parse(localStorage.getItem('sportai_history') || '[]');
+
+function selectProef(el) {
+  document.querySelectorAll('.proef-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedProef = el.dataset.proef;
+  document.getElementById('vrij-input').style.display = selectedProef === 'vrij' ? 'block' : 'none';
+  checkedItems = {};
+}
+
+function goToObservatie() {
+  if (!selectedProef) { alert('Kies eerst een proef'); return; }
+  const naam = document.getElementById('leerling-naam').value.trim();
+  if (!naam) { alert('Vul de naam van de leerling in'); return; }
+
+  const data = PROEF_DATA[selectedProef];
+  document.getElementById('obs-label').textContent = `Stap 2 — Observeer: ${data.naam}`;
+
+  const list = document.getElementById('checklist-items');
+  list.innerHTML = '';
+  data.criteria.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'check-item';
+    el.dataset.key = c.key;
+    el.innerHTML = `
+      <div class="check-box">✓</div>
+      <div>
+        <div class="check-text">${c.label}</div>
+        <div class="check-sub">${c.desc}</div>
+      </div>`;
+    el.onclick = () => {
+      el.classList.toggle('checked');
+      checkedItems[c.key] = el.classList.contains('checked');
+    };
+    list.appendChild(el);
+  });
+
+  goToScreen('screen-observatie');
+}
+
+function startCamera() {
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+    .then(s => {
+      stream = s;
+      const video = document.getElementById('video-el');
+      video.srcObject = s;
+      video.style.display = 'block';
+      document.getElementById('camera-overlay').style.display = 'none';
+      document.getElementById('capture-controls').style.display = 'flex';
+      document.getElementById('start-camera-btn').style.display = 'none';
+    })
+    .catch(() => {
+      document.getElementById('foto-tip').textContent = '⚠️ Camera niet beschikbaar. Vul observaties handmatig in.';
+    });
+}
+
+function takePhoto() {
+  const video = document.getElementById('video-el');
+  const canvas = document.getElementById('canvas-el');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  photoDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  const preview = document.getElementById('photo-preview');
+  preview.src = photoDataUrl;
+  preview.style.display = 'block';
+  stopCamera();
+  document.getElementById('foto-tip').innerHTML = '✅ Foto opgenomen — AI analyseert de uitvoering';
+  document.getElementById('foto-tip').style.background = 'rgba(0,229,160,0.1)';
+  document.getElementById('foto-tip').style.borderColor = 'rgba(0,229,160,0.3)';
+  document.getElementById('foto-tip').style.color = 'var(--accent)';
+}
+
+function stopCamera() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  document.getElementById('video-el').style.display = 'none';
+  document.getElementById('camera-overlay').style.display = 'flex';
+  document.getElementById('capture-controls').style.display = 'none';
+  document.getElementById('start-camera-btn').style.display = 'block';
+}
+
+async function startAnalyse() {
+  const naam = document.getElementById('leerling-naam').value.trim();
+  const klas = document.getElementById('leerling-klas').value.trim();
+  const extra = document.getElementById('extra-obs').value.trim();
+  const proefData = PROEF_DATA[selectedProef];
+  const vrijTekst = document.getElementById('vrij-tekst').value.trim();
+
+  const aangevinkt = Object.entries(checkedItems).filter(([k,v]) => v).map(([k]) => {
+    const c = proefData.criteria.find(x => x.key === k);
+    return c ? c.label : k;
+  });
+  const nietAangevinkt = proefData.criteria.filter(c => !checkedItems[c.key]).map(c => c.label);
+
+  goToScreen('screen-laden');
+
+  const proefNaam = selectedProef === 'vrij' ? vrijTekst : proefData.naam;
+
+  const checklistSamenvatting = aangevinkt.length > 0
+    ? `Correct uitgevoerd: ${aangevinkt.join(', ')}.`
+    : 'Geen criteria correct bevonden.';
+  const werkpuntenBase = nietAangevinkt.length > 0
+    ? `Niet of onvoldoende gezien: ${nietAangevinkt.join(', ')}.`
+    : 'Alle criteria correct.';
+
+  const prompt = `Je bent een objectieve LO-leerkracht die sportproeven beoordeelt voor leerlingen secundair onderwijs in België.
+
+Proef: ${proefNaam}
+Leerling: ${naam} (klas: ${klas || 'onbekend'})
+${extra ? `Context: ${extra}` : ''}
+
+Observaties van de leerkracht:
+- ${checklistSamenvatting}
+- ${werkpuntenBase}
+
+Geef een gestructureerde beoordeling in JSON met dit exacte formaat:
+{
+  "score": <getal van 1 tot 10>,
+  "verdict": <"Goed" | "Voldoende" | "Onvoldoende">,
+  "sterktes": [<max 3 korte sterktes als strings>],
+  "werkpunten": [<max 3 concrete werkpunten als strings>],
+  "technisch_rapport": "<2-3 zinnen professionele technische analyse>",
+  "tip_voor_leerling": "<1 motiverende, concrete tip direct aan de leerling gericht>"
+}
+
+Geef ENKEL de JSON terug, geen uitleg errond.`;
+
+  try {
+    const messages = [{ role: "user", content: prompt }];
+
+    if (photoDataUrl) {
+      messages[0].content = [
+        {
+          type: "image",
+          source: {
+            type: "base64",
+            media_type: "image/jpeg",
+            data: photoDataUrl.split(',')[1]
+          }
+        },
+        {
+          type: "text",
+          text: prompt + "\n\nAnaliseer ook de bijgevoegde foto van de uitvoering en neem dit mee in je beoordeling."
+        }
+      ];
+    }
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages
+      })
+    });
+
+    const data = await response.json();
+    const rawText = data.content.map(i => i.text || '').join('');
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+
+    renderResultaat(result, naam, klas, proefNaam);
+
+  } catch (err) {
+    console.error(err);
+    goToScreen('screen-observatie');
+    alert('Analyse mislukt. Controleer je verbinding en probeer opnieuw.');
+  }
+}
+
+function renderResultaat(r, naam, klas, proefNaam) {
+  const scoreClass = r.score >= 7 ? 'goed' : r.score >= 5 ? 'voldoende' : 'onvoldoende';
+  const tagClass = scoreClass === 'goed' ? 'tag-goed' : scoreClass === 'voldoende' ? 'tag-voldoende' : 'tag-onvoldoende';
+
+  window._lastResult = { r, naam, klas, proefNaam, date: new Date().toISOString() };
+
+  const html = `
+    <div class="result-header ${scoreClass}">
+      <div class="result-naam">${naam}${klas ? ' · ' + klas : ''}</div>
+      <div class="result-proef">${proefNaam}</div>
+      <div class="score-circle ${scoreClass}">
+        <div class="score-num">${r.score}</div>
+        <div class="score-max">/10</div>
+      </div>
+      <div class="result-verdict ${scoreClass}">${r.verdict}</div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-title">Sterktes</div>
+      ${(r.sterktes || []).map(s => `
+        <div class="result-item">
+          <div class="result-dot dot-goed"></div>
+          <div>${s}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-title">Werkpunten</div>
+      ${(r.werkpunten || []).map(w => `
+        <div class="result-item">
+          <div class="result-dot dot-bad"></div>
+          <div>${w}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-title">Technische analyse</div>
+      <div class="result-full-text">${r.technisch_rapport}</div>
+    </div>
+
+    <div class="result-block" style="border-color: rgba(0,229,160,0.25);">
+      <div class="result-block-title" style="color: var(--accent);">Tip voor ${naam.split(' ')[0]}</div>
+      <div class="result-full-text" style="color: var(--text);">${r.tip_voor_leerling}</div>
+    </div>
+  `;
+
+  document.getElementById('result-content').innerHTML = html;
+  goToScreen('screen-resultaat');
+}
+
+function saveResult() {
+  if (!window._lastResult) return;
+  history.unshift(window._lastResult);
+  localStorage.setItem('sportai_history', JSON.stringify(history));
+  alert(`Resultaat van ${window._lastResult.naam} opgeslagen!`);
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (history.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Nog geen beoordelingen opgeslagen</div></div>`;
+    return;
+  }
+  list.innerHTML = history.map((h, i) => {
+    const sc = h.r.score >= 7 ? 'goed' : h.r.score >= 5 ? 'voldoende' : 'onvoldoende';
+    const colors = { goed: 'var(--good)', voldoende: 'var(--ok)', onvoldoende: 'var(--bad)' };
+    const d = new Date(h.date).toLocaleDateString('nl-BE', { day: '2-digit', month: 'short', year: 'numeric' });
+    return `<div class="history-item" onclick="showDetail(${i})">
+      <div class="history-score" style="color:${colors[sc]}">${h.r.score}</div>
+      <div class="history-info">
+        <div class="history-name">${h.naam}</div>
+        <div class="history-meta">${h.proefNaam}${h.klas ? ' · ' + h.klas : ''}</div>
+      </div>
+      <div class="history-date">${d}</div>
+    </div>`;
+  }).join('');
+}
+
+function showDetail(i) {
+  const h = history[i];
+  const sc = h.r.score >= 7 ? 'goed' : h.r.score >= 5 ? 'voldoende' : 'onvoldoende';
+  window._lastResult = h;
+  const d = new Date(h.date).toLocaleDateString('nl-BE', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  const html = `
+    <div style="font-size:12px;color:var(--text3);margin-bottom:16px;">${d}</div>
+    <div class="result-header ${sc}">
+      <div class="result-naam">${h.naam}${h.klas ? ' · ' + h.klas : ''}</div>
+      <div class="result-proef">${h.proefNaam}</div>
+      <div class="score-circle ${sc}">
+        <div class="score-num">${h.r.score}</div>
+        <div class="score-max">/10</div>
+      </div>
+      <div class="result-verdict ${sc}">${h.r.verdict}</div>
+    </div>
+    <div class="result-block">
+      <div class="result-block-title">Sterktes</div>
+      ${(h.r.sterktes||[]).map(s=>`<div class="result-item"><div class="result-dot dot-goed"></div><div>${s}</div></div>`).join('')}
+    </div>
+    <div class="result-block">
+      <div class="result-block-title">Werkpunten</div>
+      ${(h.r.werkpunten||[]).map(w=>`<div class="result-item"><div class="result-dot dot-bad"></div><div>${w}</div></div>`).join('')}
+    </div>
+    <div class="result-block">
+      <div class="result-block-title">Technische analyse</div>
+      <div class="result-full-text">${h.r.technisch_rapport}</div>
+    </div>
+    <div class="result-block" style="border-color:rgba(0,229,160,0.25);">
+      <div class="result-block-title" style="color:var(--accent);">Tip voor ${h.naam.split(' ')[0]}</div>
+      <div class="result-full-text" style="color:var(--text);">${h.r.tip_voor_leerling}</div>
+    </div>
+  `;
+  document.getElementById('detail-content').innerHTML = html;
+  goToScreen('screen-detail');
+}
+
+function goToScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'screen-history') renderHistory();
+}
+
+function resetForm() {
+  selectedProef = null;
+  checkedItems = {};
+  photoDataUrl = null;
+  document.querySelectorAll('.proef-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('leerling-naam').value = '';
+  document.getElementById('leerling-klas').value = '';
+  document.getElementById('extra-obs').value = '';
+  document.getElementById('vrij-tekst').value = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('vrij-input').style.display = 'none';
+}
+
+document.getElementById('camera-box').onclick = function(e) {
+  if (e.target === this || e.target.closest('.camera-overlay')) startCamera();
+};
+</script>
+</body>
+</html>
